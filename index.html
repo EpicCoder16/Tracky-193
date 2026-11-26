@@ -16,8 +16,43 @@
     <section class="applications">
       <div class="section-heading">
         <h2>Applications</h2>
-        <p class="section-note">Sample applications for this preview.</p>
+        <button type="button" id="show-form-button" class="primary-button">Add application</button>
       </div>
+
+      <form id="application-form" class="application-form" hidden novalidate>
+        <div class="form-field">
+          <label for="company">Company name</label>
+          <input type="text" id="company" name="company" autocomplete="organization" required>
+        </div>
+
+        <div class="form-field">
+          <label for="role">Role</label>
+          <input type="text" id="role" name="role" autocomplete="organization-title" required>
+        </div>
+
+        <div class="form-field">
+          <label for="internship-link">Internship link (optional)</label>
+          <input type="url" id="internship-link" name="link" placeholder="https://example.com/posting">
+        </div>
+
+        <div class="form-field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="Saved" selected>Saved</option>
+            <option value="Applied">Applied</option>
+            <option value="Interviewing">Interviewing</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert"></p>
+
+        <div class="form-actions">
+          <button type="submit" class="primary-button">Save application</button>
+          <button type="button" id="cancel-button" class="secondary-button">Cancel</button>
+        </div>
+      </form>
 
       <div class="table-wrapper">
         <table>

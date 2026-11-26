@@ -9,6 +9,17 @@
   --applied-text: #1f45a8;
   --interview-background: #e5f6ec;
   --interview-text: #1d7644;
+  --saved-background: #eef1f7;
+  --saved-text: #4c5870;
+  --offer-background: #fff4e5;
+  --offer-text: #97590b;
+  --rejected-background: #fdecec;
+  --rejected-text: #a12a2a;
+  --danger: #b3261e;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 * {
@@ -67,6 +78,105 @@ main {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.section-heading .primary-button {
+  margin-left: auto;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.primary-button:hover {
+  background: #2549c4;
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.secondary-button:hover {
+  background: var(--background);
+}
+
+.application-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (min-width: 700px) {
+  .application-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-error,
+  .form-actions {
+    grid-column: 1 / -1;
+  }
 }
 
 .table-wrapper {
@@ -132,9 +242,24 @@ a:hover {
   color: var(--applied-text);
 }
 
-.status-interview {
+.status-saved {
+  background: var(--saved-background);
+  color: var(--saved-text);
+}
+
+.status-interviewing {
+  background: var(--offer-background);
+  color: var(--offer-text);
+}
+
+.status-offer {
   background: var(--interview-background);
   color: var(--interview-text);
+}
+
+.status-rejected {
+  background: var(--rejected-background);
+  color: var(--rejected-text);
 }
 
 .empty-message {
