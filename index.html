@@ -20,6 +20,7 @@
       </div>
 
       <form id="application-form" class="application-form" hidden novalidate>
+        <h3 id="form-heading">Add application</h3>
         <div class="form-field">
           <label for="company">Company name</label>
           <input type="text" id="company" name="company" autocomplete="organization" required>
@@ -49,7 +50,7 @@
         <p id="form-error" class="form-error" role="alert"></p>
 
         <div class="form-actions">
-          <button type="submit" class="primary-button">Save application</button>
+          <button type="submit" id="submit-button" class="primary-button">Save application</button>
           <button type="button" id="cancel-button" class="secondary-button">Cancel</button>
         </div>
       </form>
@@ -63,6 +64,7 @@
               <th scope="col">Internship Link</th>
               <th scope="col">Status</th>
               <th scope="col">Date Added</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="applications-body"></tbody>

@@ -124,6 +124,20 @@ main {
   border-radius: 12px;
 }
 
+.application-form h3 {
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.delete-button {
+  color: var(--danger);
+}
+
 .form-field {
   display: grid;
   gap: 6px;
@@ -231,6 +245,9 @@ a:hover {
 
 .status {
   display: inline-block;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  cursor: pointer;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.8rem;
