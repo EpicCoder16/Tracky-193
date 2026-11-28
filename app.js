@@ -1,5 +1,10 @@
 const applications = [];
-let nextApplicationId = 1;
+let database;
+let firestoreSdk;
+let applicationsUserId = null;
+let accountVersion = 0;
+let applicationsBusy = false;
+let applicationsLoaded = false;
 let editingApplicationId = null;
 
 const applicationsBody = document.getElementById("applications-body");
@@ -12,6 +17,9 @@ const linkInput = document.getElementById("internship-link");
 const statusSelect = document.getElementById("status");
 const formHeading = document.getElementById("form-heading");
 const submitButton = document.getElementById("submit-button");
+const applicationsMessage = document.getElementById("applications-message");
+const applicationsError = document.getElementById("applications-error");
+const retryLoadButton = document.getElementById("retry-load-button");
 const formError = document.getElementById("form-error");
 
 function formatDate(dateString) {
@@ -33,7 +41,7 @@ function createApplicationRow(application) {
   roleCell.textContent = application.role;
 
   const linkCell = document.createElement("td");
-  if (application.link) {
+  if (application.link && isValidLink(application.link)) {
     const applicationLink = document.createElement("a");
     applicationLink.href = application.link;
     applicationLink.textContent = "View posting";
@@ -55,12 +63,11 @@ function createApplicationRow(application) {
     rowStatusSelect.appendChild(option);
   });
   rowStatusSelect.value = application.status;
+  rowStatusSelect.disabled = applicationsBusy;
   rowStatusSelect.addEventListener("change", function () {
-    application.status = rowStatusSelect.value;
-    if (editingApplicationId === application.id) {
-      statusSelect.value = application.status;
-    }
-    renderApplications(applications);
+    const status = rowStatusSelect.value;
+    rowStatusSelect.value = application.status;
+    updateApplicationStatus(application, status);
   });
   statusCell.appendChild(rowStatusSelect);
 
@@ -73,6 +80,7 @@ function createApplicationRow(application) {
 
   const editButton = document.createElement("button");
   editButton.type = "button";
+  editButton.disabled = applicationsBusy;
   editButton.className = "secondary-button";
   editButton.textContent = "Edit";
   editButton.addEventListener("click", function () {
@@ -81,6 +89,7 @@ function createApplicationRow(application) {
 
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
+  deleteButton.disabled = applicationsBusy;
   deleteButton.className = "secondary-button delete-button";
   deleteButton.textContent = "Delete";
   deleteButton.addEventListener("click", function () {
@@ -170,7 +179,8 @@ function editApplication(applicationId) {
   openForm();
 }
 
-function deleteApplication(applicationId) {
+async function deleteApplication(applicationId) {
+  if (applicationsBusy || !applicationsLoaded) return;
   const applicationIndex = applications.findIndex(function (application) {
     return application.id === applicationId;
   });
@@ -180,11 +190,19 @@ function deleteApplication(applicationId) {
     return;
   }
 
-  applications.splice(applicationIndex, 1);
-  if (editingApplicationId === applicationId) {
-    closeForm();
+  const version = accountVersion;
+  const reference = firestoreSdk.doc(database, "users", applicationsUserId, "applications", applicationId);
+  setApplicationsBusy(true, "Deleting...");
+  try {
+    await firestoreSdk.deleteDoc(reference);
+    if (version !== accountVersion) return;
+    applications.splice(applicationIndex, 1);
+    if (editingApplicationId === applicationId) closeForm();
+  } catch (error) {
+    if (version === accountVersion) applicationsError.textContent = "Could not delete. Try again.";
+  } finally {
+    if (version === accountVersion) setApplicationsBusy(false);
   }
-  renderApplications(applications);
 }
 
 function closeForm() {
@@ -197,8 +215,9 @@ function closeForm() {
   showFormButton.hidden = false;
 }
 
-function handleFormSubmit(event) {
+async function handleFormSubmit(event) {
   event.preventDefault();
+  if (applicationsBusy || !applicationsLoaded) return;
 
   const company = companyInput.value.trim();
   const role = roleInput.value.trim();
@@ -220,28 +239,40 @@ function handleFormSubmit(event) {
     return;
   }
 
-  if (editingApplicationId === null) {
-    applications.push({
-      id: nextApplicationId,
-      company: company,
-      role: role,
-      link: link,
-      status: status,
-      dateAdded: getTodayDate()
-    });
-    nextApplicationId += 1;
-  } else {
-    const application = applications.find(function (application) {
-      return application.id === editingApplicationId;
-    });
-    application.company = company;
-    application.role = role;
-    application.link = link;
-    application.status = status;
-  }
+  const version = accountVersion;
+  const applicationId = editingApplicationId;
+  const data = { company: company, role: role, link: link, status: status };
+  const collection = firestoreSdk.collection(database, "users", applicationsUserId, "applications");
+  const reference = applicationId === null
+    ? firestoreSdk.doc(collection)
+    : firestoreSdk.doc(collection, applicationId);
 
-  renderApplications(applications);
-  closeForm();
+  setApplicationsBusy(true, "Saving...");
+  try {
+    if (applicationId === null) {
+      data.dateAdded = getTodayDate();
+      await firestoreSdk.setDoc(reference, data);
+    } else {
+      await firestoreSdk.updateDoc(reference, data);
+    }
+    if (version !== accountVersion) return;
+    if (applicationId === null) {
+      applications.push({ ...data, id: reference.id });
+    } else {
+      const application = applications.find(function (application) {
+        return application.id === applicationId;
+      });
+      application.company = company;
+      application.role = role;
+      application.link = link;
+      application.status = status;
+    }
+    closeForm();
+  } catch (error) {
+    if (version === accountVersion) applicationsError.textContent = "Could not save. Try again.";
+  } finally {
+    if (version === accountVersion) setApplicationsBusy(false);
+  }
 }
 
 showFormButton.addEventListener("click", openForm);
@@ -250,9 +281,75 @@ applicationForm.addEventListener("submit", handleFormSubmit);
 
 renderApplications(applications);
 
-export function resetApplications() {
-  applications.length = 0;
-  nextApplicationId = 1;
-  closeForm();
-  renderApplications(applications);
+export function configureFirestore(firebaseApp, sdk) {
+  firestoreSdk = sdk;
+  database = sdk.getFirestore(firebaseApp);
 }
+
+function setApplicationsBusy(busy, message = "") {
+  applicationsBusy = busy;
+  applicationsMessage.textContent = message;
+  if (busy) applicationsError.textContent = "";
+  showFormButton.disabled = busy || !applicationsLoaded;
+  retryLoadButton.disabled = busy;
+  Array.from(applicationForm.elements).forEach(function (element) {
+    element.disabled = busy;
+  });
+  if (applicationsLoaded) renderApplications(applications);
+}
+
+export function resetApplications() {
+  accountVersion += 1;
+  applicationsUserId = null;
+  applicationsLoaded = false;
+  applications.length = 0;
+  closeForm();
+  applicationsBody.replaceChildren();
+  applicationsError.textContent = "";
+  retryLoadButton.hidden = true;
+  setApplicationsBusy(false);
+}
+
+export async function loadApplications(userId) {
+  resetApplications();
+  applicationsUserId = userId;
+  const version = accountVersion;
+  setApplicationsBusy(true, "Loading applications...");
+  try {
+    const collection = firestoreSdk.collection(database, "users", userId, "applications");
+    const snapshot = await firestoreSdk.getDocsFromServer(collection);
+    if (version !== accountVersion) return;
+    snapshot.forEach(function (document) {
+      applications.push({ ...document.data(), id: document.id });
+    });
+    applicationsLoaded = true;
+  } catch (error) {
+    if (version === accountVersion) {
+      applicationsError.textContent = "Could not load applications. Try again.";
+      retryLoadButton.hidden = false;
+    }
+  } finally {
+    if (version === accountVersion) setApplicationsBusy(false);
+  }
+}
+
+async function updateApplicationStatus(application, status) {
+  if (applicationsBusy || !applicationsLoaded) return;
+  const version = accountVersion;
+  const reference = firestoreSdk.doc(database, "users", applicationsUserId, "applications", application.id);
+  setApplicationsBusy(true, "Saving...");
+  try {
+    await firestoreSdk.updateDoc(reference, { status: status });
+    if (version !== accountVersion) return;
+    application.status = status;
+    if (editingApplicationId === application.id) statusSelect.value = status;
+  } catch (error) {
+    if (version === accountVersion) applicationsError.textContent = "Could not save status. Try again.";
+  } finally {
+    if (version === accountVersion) setApplicationsBusy(false);
+  }
+}
+
+retryLoadButton.addEventListener("click", function () {
+  if (applicationsUserId && !applicationsBusy) loadApplications(applicationsUserId);
+});

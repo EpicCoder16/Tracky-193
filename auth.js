@@ -1,5 +1,5 @@
 import { firebaseConfig } from "./firebase-config.js";
-import { resetApplications } from "./app.js";
+import { resetApplications, configureFirestore, loadApplications } from "./app.js";
 
 const authLoading = document.getElementById("auth-loading");
 const authSection = document.getElementById("auth-section");
@@ -62,6 +62,7 @@ function handleAuthStateChanged(user) {
   const userId = user ? user.uid : null;
   if (userId !== currentUserId || user === null) {
     resetApplications();
+    if (user) loadApplications(user.uid);
   }
   currentUserId = userId;
   passwordInput.value = "";
@@ -134,6 +135,8 @@ async function initializeAuthentication() {
     const appSdk = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js");
     authSdk = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
     const firebaseApp = appSdk.initializeApp(firebaseConfig);
+    const firestoreSdk = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+    configureFirestore(firebaseApp, firestoreSdk);
     auth = authSdk.getAuth(firebaseApp);
     authSdk.onAuthStateChanged(auth, handleAuthStateChanged);
     setAuthBusy(false);
