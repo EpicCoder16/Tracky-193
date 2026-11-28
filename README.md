@@ -10,7 +10,7 @@ When I apply to several internships, I end up with job links, application dates,
 
 - Sign in and view my own applications.
 - Add, edit, and delete applications with a company, role, job link, status, and optional date applied. The date added is recorded automatically.
-- Add a next-step note and reminder date to an application.
+- Add a next-step note to an application.
 - Save applications in Cloud Firestore so they’re available when I sign in again.
 
 ## Tech Stack
