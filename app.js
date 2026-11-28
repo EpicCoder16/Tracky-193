@@ -249,3 +249,10 @@ cancelButton.addEventListener("click", closeForm);
 applicationForm.addEventListener("submit", handleFormSubmit);
 
 renderApplications(applications);
+
+export function resetApplications() {
+  applications.length = 0;
+  nextApplicationId = 1;
+  closeForm();
+  renderApplications(applications);
+}

@@ -9,11 +9,36 @@
 <body>
   <header class="site-header">
     <h1>Tracky</h1>
-    <p class="tagline">Keep track of every internship application.</p>
   </header>
 
   <main>
-    <section class="applications">
+    <p id="auth-loading" class="auth-loading" role="status">Checking sign-in...</p>
+
+    <section id="auth-section" class="auth-section" hidden>
+      <h2>Log in</h2>
+      <form id="auth-form" class="auth-form" novalidate>
+        <div class="form-field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="username" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <p id="auth-error" class="form-error" role="alert"></p>
+        <div class="form-actions">
+          <button type="submit" id="login-button" class="primary-button" disabled>Log in</button>
+          <button type="submit" id="create-account-button" class="secondary-button" disabled>Create account</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="dashboard" class="applications" hidden>
+      <div class="account-bar">
+        <p>Signed in as <span id="user-email"></span></p>
+        <button type="button" id="logout-button" class="secondary-button">Log out</button>
+      </div>
+      <p id="logout-error" class="form-error" role="alert"></p>
       <div class="section-heading">
         <h2>Applications</h2>
         <button type="button" id="show-form-button" class="primary-button">Add application</button>
@@ -73,6 +98,6 @@
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script type="module" src="auth.js"></script>
 </body>
 </html>
