@@ -10,6 +10,7 @@ let applicationsBusy = false;
 let applicationsLoaded = false;
 let editingApplicationId = null;
 
+const applicationsTotal = document.getElementById("applications-total");
 const applicationsBody = document.getElementById("applications-body");
 const showFormButton = document.getElementById("show-form-button");
 const applicationForm = document.getElementById("application-form");
@@ -116,6 +117,8 @@ function createEmptyMessageRow() {
 }
 
 function renderApplications(applications) {
+  applicationsTotal.textContent = "Total: " + applications.length;
+  applicationsTotal.hidden = !applicationsLoaded;
   applicationsBody.replaceChildren();
 
   if (applications.length === 0) {
@@ -302,6 +305,7 @@ export function resetApplications() {
   applicationsUserId = null;
   applicationsLoaded = false;
   applications.length = 0;
+  applicationsTotal.hidden = true;
   closeForm();
   applicationsBody.replaceChildren();
   applicationsError.textContent = "";

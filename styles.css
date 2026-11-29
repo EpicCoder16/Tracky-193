@@ -82,7 +82,7 @@ main {
 .primary-button,
 .secondary-button {
   padding: 9px 16px;
-  border-radius: 8px;
+  border-radius: 0;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
@@ -116,7 +116,7 @@ main {
   padding: 20px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .application-form h3 {
@@ -149,7 +149,7 @@ main {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -194,7 +194,7 @@ main {
   overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 table {
@@ -246,7 +246,7 @@ a:hover {
   font-family: inherit;
   cursor: pointer;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 0;
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -307,7 +307,7 @@ a:hover {
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 0;
 }
 
 .auth-section h2,
