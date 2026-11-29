@@ -1,5 +1,5 @@
 import { firebaseConfig } from "./firebase-config.js";
-import { resetApplications, configureFirestore, loadApplications } from "./app.js";
+import { resetApplications, configureFirestore, loadApplications, resetNotes, loadNotes } from "./app.js";
 
 const authLoading = document.getElementById("auth-loading");
 const authSection = document.getElementById("auth-section");
@@ -62,7 +62,11 @@ function handleAuthStateChanged(user) {
   const userId = user ? user.uid : null;
   if (userId !== currentUserId || user === null) {
     resetApplications();
-    if (user) loadApplications(user.uid);
+    resetNotes();
+    if (user) {
+      loadApplications(user.uid);
+      loadNotes(user.uid);
+    }
   }
   currentUserId = userId;
   passwordInput.value = "";

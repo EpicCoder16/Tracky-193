@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tracky</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -99,6 +100,15 @@
           <tbody id="applications-body"></tbody>
         </table>
       </div>
+
+      <section class="auth-section form-field notes-panel" aria-labelledby="notes-heading">
+        <h2 id="notes-heading"><label for="notes-text">My notes</label></h2>
+        <textarea id="notes-text" rows="6" disabled></textarea>
+        <button type="button" id="save-notes-button" class="primary-button" disabled>Save notes</button>
+        <p id="notes-message" role="status"></p>
+        <p id="notes-error" class="form-error" role="alert"></p>
+        <button type="button" id="retry-notes-button" class="secondary-button" hidden>Retry</button>
+      </section>
     </section>
   </main>
 

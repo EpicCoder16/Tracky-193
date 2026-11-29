@@ -2,6 +2,9 @@ const applications = [];
 let database;
 let firestoreSdk;
 let applicationsUserId = null;
+/*
+  accountVersion is set to 0 and is used to track account changes so old requests can't update the current dashboard.
+*/
 let accountVersion = 0;
 let applicationsBusy = false;
 let applicationsLoaded = false;
@@ -31,6 +34,16 @@ function formatDate(dateString) {
   });
 }
 
+function createRowButton(text, className, handleClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.disabled = applicationsBusy;
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener("click", handleClick);
+  return button;
+}
+
 function createApplicationRow(application) {
   const row = document.createElement("tr");
 
@@ -57,15 +70,15 @@ function createApplicationRow(application) {
   rowStatusSelect.className = "status status-" + application.status.toLowerCase();
   rowStatusSelect.setAttribute("aria-label", "Status for " + application.company + " - " + application.role);
   Array.from(statusSelect.options).forEach(function (statusOption) {
-    const option = document.createElement("option");
-    option.value = statusOption.value;
-    option.textContent = statusOption.textContent;
-    rowStatusSelect.appendChild(option);
+    rowStatusSelect.appendChild(statusOption.cloneNode(true));
   });
   rowStatusSelect.value = application.status;
   rowStatusSelect.disabled = applicationsBusy;
   rowStatusSelect.addEventListener("change", function () {
     const status = rowStatusSelect.value;
+    /*
+      Shows the status as whatever is saved until the Firestore update works.
+    */
     rowStatusSelect.value = application.status;
     updateApplicationStatus(application, status);
   });
@@ -78,34 +91,17 @@ function createApplicationRow(application) {
   const actions = document.createElement("div");
   actions.className = "row-actions";
 
-  const editButton = document.createElement("button");
-  editButton.type = "button";
-  editButton.disabled = applicationsBusy;
-  editButton.className = "secondary-button";
-  editButton.textContent = "Edit";
-  editButton.addEventListener("click", function () {
+  const editButton = createRowButton("Edit", "secondary-button", function () {
     editApplication(application.id);
   });
-
-  const deleteButton = document.createElement("button");
-  deleteButton.type = "button";
-  deleteButton.disabled = applicationsBusy;
-  deleteButton.className = "secondary-button delete-button";
-  deleteButton.textContent = "Delete";
-  deleteButton.addEventListener("click", function () {
+  const deleteButton = createRowButton("Delete", "secondary-button delete-button", function () {
     deleteApplication(application.id);
   });
 
-  actions.appendChild(editButton);
-  actions.appendChild(deleteButton);
+  actions.append(editButton, deleteButton);
   actionsCell.appendChild(actions);
 
-  row.appendChild(companyCell);
-  row.appendChild(roleCell);
-  row.appendChild(linkCell);
-  row.appendChild(statusCell);
-  row.appendChild(dateCell);
-  row.appendChild(actionsCell);
+  row.append(companyCell, roleCell, linkCell, statusCell, dateCell, actionsCell);
 
   return row;
 }
@@ -235,7 +231,7 @@ async function handleFormSubmit(event) {
   }
 
   if (!isValidLink(link)) {
-    showFormError("Enter a full link starting with http:// or https://.", linkInput);
+    showFormError("Enter a full link", linkInput);
     return;
   }
 
@@ -253,6 +249,9 @@ async function handleFormSubmit(event) {
       data.dateAdded = getTodayDate();
       await firestoreSdk.setDoc(reference, data);
     } else {
+      /*
+        This line updated the edited fields, leaving the date added the same.
+      */
       await firestoreSdk.updateDoc(reference, data);
     }
     if (version !== accountVersion) return;
@@ -352,4 +351,86 @@ async function updateApplicationStatus(application, status) {
 
 retryLoadButton.addEventListener("click", function () {
   if (applicationsUserId && !applicationsBusy) loadApplications(applicationsUserId);
+});
+
+const notesText = document.getElementById("notes-text");
+const saveNotesButton = document.getElementById("save-notes-button");
+const notesMessage = document.getElementById("notes-message");
+const notesError = document.getElementById("notes-error");
+const retryNotesButton = document.getElementById("retry-notes-button");
+let notesUserId = null;
+let notesVersion = 0;
+let notesLoaded = false;
+let notesSaving = false;
+
+export function resetNotes() {
+  notesVersion += 1;
+  notesUserId = null;
+  notesLoaded = false;
+  notesSaving = false;
+  notesText.value = "";
+  notesText.disabled = true;
+  saveNotesButton.disabled = true;
+  notesMessage.textContent = "";
+  notesError.textContent = "";
+  retryNotesButton.hidden = true;
+}
+
+export async function loadNotes(userId) {
+  resetNotes();
+  notesUserId = userId;
+  const version = notesVersion;
+  notesMessage.textContent = "Loading notes...";
+  try {
+    const reference = firestoreSdk.doc(database, "users", userId, "notes", "notepad");
+    const snapshot = await firestoreSdk.getDocFromServer(reference);
+    if (version !== notesVersion) return;
+    notesText.value = snapshot.exists() ? snapshot.data().text : "";
+    notesLoaded = true;
+    notesText.disabled = false;
+    saveNotesButton.disabled = false;
+  } catch (error) {
+    if (version === notesVersion) {
+      notesError.textContent = "Could not load notes. Try again.";
+      retryNotesButton.hidden = false;
+    }
+  } finally {
+    if (version === notesVersion) notesMessage.textContent = "";
+  }
+}
+
+async function saveNotes() {
+  if (!notesLoaded || notesSaving) return;
+  const version = notesVersion;
+  const text = notesText.value;
+  const reference = firestoreSdk.doc(database, "users", notesUserId, "notes", "notepad");
+  notesSaving = true;
+  notesText.disabled = true;
+  saveNotesButton.disabled = true;
+  notesMessage.textContent = "Saving…";
+  notesError.textContent = "";
+  try {
+    await firestoreSdk.setDoc(reference, { text: text });
+    if (version !== notesVersion) return;
+    notesMessage.textContent = "Saved";
+  } catch (error) {
+    if (version === notesVersion) {
+      notesMessage.textContent = "";
+      notesError.textContent = "Could not save notes. Try again.";
+    }
+  } finally {
+    if (version === notesVersion) {
+      notesSaving = false;
+      notesText.disabled = false;
+      saveNotesButton.disabled = false;
+    }
+  }
+}
+
+saveNotesButton.addEventListener("click", saveNotes);
+notesText.addEventListener("input", function () {
+  notesMessage.textContent = "";
+});
+retryNotesButton.addEventListener("click", function () {
+  if (notesUserId) loadNotes(notesUserId);
 });

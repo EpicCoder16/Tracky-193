@@ -30,7 +30,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Poppins", sans-serif;
   line-height: 1.5;
 }
 
@@ -63,7 +63,8 @@ main {
   margin-bottom: 16px;
 }
 
-.section-heading h2 {
+.section-heading h2,
+.notes-panel h2 {
   margin: 0;
   font-size: 1.2rem;
 }
@@ -143,7 +144,8 @@ main {
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-field textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--border);
@@ -155,7 +157,8 @@ main {
 }
 
 .form-field input:focus,
-.form-field select:focus {
+.form-field select:focus,
+.form-field textarea:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -308,7 +311,8 @@ a:hover {
 }
 
 .auth-section h2,
-.auth-form p {
+.auth-form p,
+.notes-panel p {
   margin: 0;
 }
 
@@ -335,4 +339,23 @@ a:hover {
 button:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.notes-panel {
+  width: 100%;
+  max-width: 360px;
+  margin: 24px 0 0 auto;
+}
+
+.notes-panel textarea {
+  aspect-ratio: 1;
+  height: auto;
+  resize: none;
+  overflow-y: auto;
+}
+
+@media (max-width: 600px) {
+  .notes-panel {
+    max-width: none;
+  }
 }
